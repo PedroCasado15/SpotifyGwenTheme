@@ -123,16 +123,30 @@ Write-Host "Aplicando configuracoes do tema Gwen ($Scheme)..." -ForegroundColor 
     inject_theme_js 1 `
     replace_colors 1
 
-# 7. Backup (se ainda nao houver) e Apply
+# 7. Backup (se nao houver ou estiver desatualizado) e Apply
 $backupDir = Join-Path $userData "Backup"
 $hasBackup = (Test-Path -LiteralPath $backupDir) -and ((Get-ChildItem -LiteralPath $backupDir -ErrorAction SilentlyContinue | Measure-Object).Count -gt 0)
 
+$applySucceeded = $false
 if (-not $hasBackup) {
     Write-Host "Criando backup inicial e aplicando..." -ForegroundColor Cyan
     & $spicetifyExe backup apply
+    $applySucceeded = ($LASTEXITCODE -eq 0)
 } else {
     Write-Host "Aplicando tema..." -ForegroundColor Cyan
-    & $spicetifyExe apply
+    $applyOut = (& $spicetifyExe apply 2>&1 | Out-String)
+    Write-Host $applyOut
+    if ($LASTEXITCODE -eq 0 -and $applyOut -notmatch "mismatched") {
+        $applySucceeded = $true
+    } elseif ($applyOut -match "mismatched|backup apply") {
+        Write-Host "Backup desatualizado detectado (Spotify foi atualizado). Atualizando backup e reaplicando..." -ForegroundColor Yellow
+        & $spicetifyExe backup apply
+        $applySucceeded = ($LASTEXITCODE -eq 0)
+    }
 }
 
-Write-Host "`nPronto! Reinicie o Spotify (ou aperte Ctrl + Shift + R) para ver o tema Gwen." -ForegroundColor Green
+if ($applySucceeded) {
+    Write-Host "`nPronto! Reinicie o Spotify (ou aperte Ctrl + Shift + R) para ver o tema Gwen." -ForegroundColor Green
+} else {
+    Write-Warning "`nNao foi possivel aplicar o tema automaticamente. Rode 'spicetify backup apply' no PowerShell para ver o erro detalhado."
+}
