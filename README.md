@@ -20,7 +20,7 @@ Tema personalizado da **Gwen** para o Spotify Desktop via [Spicetify](https://gi
 
 ## Instalação rápida (1 comando)
 
-Abra o **PowerShell** e rode:
+Abra o **PowerShell normal** *(sem Administrador)* e rode:
 
 ```powershell
 iwr -useb https://raw.githubusercontent.com/PedroCasado15/SpotifyGwenTheme/main/install.ps1 | iex
@@ -42,11 +42,11 @@ cd SpotifyGwenTheme
 .\install.ps1
 ```
 
-Parâmetros opcionais:
+Opções extras (defina antes de rodar o instalador):
 
 ```powershell
-.\install.ps1 -Scheme Mist        # Usa o esquema Mist em vez de Hallowed
-.\install.ps1 -WithMarketplace    # Também instala o Spicetify Marketplace
+$env:GWEN_SCHEME = "Mist"            # Usa o esquema Mist em vez de Hallowed
+$env:GWEN_WITH_MARKETPLACE = "1"     # Também instala o Spicetify Marketplace
 ```
 
 ## Paleta principal (`Hallowed`)

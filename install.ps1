@@ -1,19 +1,12 @@
 ﻿# =============================================================================
 # Spotify Gwen Theme — Instalador / Atualizador (Windows PowerShell)
-# Uso direto (1 comando):
+# Uso direto (1 comando, abra o PowerShell NORMAL, sem Administrador):
 #   iwr -useb https://raw.githubusercontent.com/PedroCasado15/SpotifyGwenTheme/main/install.ps1 | iex
-# Uso com parametros (apos baixar/clonar):
-#   .\install.ps1 -Scheme Mist
-#   .\install.ps1 -WithMarketplace
+#
+# Opcionais (antes de rodar):
+#   $env:GWEN_SCHEME = "Mist"
+#   $env:GWEN_WITH_MARKETPLACE = "1"
 # =============================================================================
-
-[CmdletBinding()]
-param(
-    [ValidateSet("Hallowed", "Mist")]
-    [string]$Scheme = "Hallowed",
-
-    [switch]$WithMarketplace
-)
 
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -23,6 +16,9 @@ $RepoName  = "SpotifyGwenTheme"
 $Branch    = "main"
 $ThemeName = "Gwen"
 $RawBase   = "https://raw.githubusercontent.com/$RepoOwner/$RepoName/$Branch"
+
+$Scheme = if ($env:GWEN_SCHEME -in @("Hallowed", "Mist")) { $env:GWEN_SCHEME } else { "Hallowed" }
+$WithMarketplace = ($env:GWEN_WITH_MARKETPLACE -eq "1")
 
 function Find-Spicetify {
     $cmd = Get-Command spicetify -ErrorAction SilentlyContinue
@@ -45,6 +41,14 @@ function Find-Spicetify {
 
 Write-Host "`n=== Spotify Gwen Theme ===" -ForegroundColor Cyan
 
+# 0. Avisar se estiver rodando como Administrador
+$currentPrincipal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if ($currentPrincipal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Warning "Voce abriu o PowerShell como Administrador."
+    Write-Warning "Feche esta janela e abra o PowerShell NORMAL (sem Administrador) para o Spicetify funcionar sem erro de permissao."
+    return
+}
+
 # 1. Verificar Spotify Desktop (nao Microsoft Store)
 $spotifyExe = Join-Path $env:APPDATA "Spotify\Spotify.exe"
 if (-not (Test-Path -LiteralPath $spotifyExe)) {
@@ -61,7 +65,7 @@ if (-not $spicetifyExe) {
         $spicetifyExe = Find-Spicetify
     }
     if (-not $spicetifyExe) {
-        throw "Nao foi possivel encontrar o spicetify.exe. Instale manualmente em https://spicetify.app e rode este script novamente."
+        throw "Nao foi possivel encontrar o spicetify.exe. Instale manualmente em https://spicetify.app e rode este comando novamente."
     }
 }
 
